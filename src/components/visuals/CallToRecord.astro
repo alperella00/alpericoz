@@ -1,0 +1,38 @@
+---
+// A made-up call. The masks, the date and the format are what the project's code returned for the Turkish original
+// (app/masking.py, the rule-based reader and app/timeparse.py), with the call dated Wednesday 13 January 2027.
+const call = [
+  { who: 'Agent', text: 'May I have your full name?' },
+  { who: 'Caller', mask: 'NAME' },
+  { who: 'Agent', text: 'How can I help?' },
+  { who: 'Caller', text: 'Can we meet online tomorrow at 15:00?', request: true },
+  { who: 'Agent', text: 'Of course. May I have a phone number?' },
+  { who: 'Caller', mask: 'PHONE' },
+];
+const record = [['Type', 'Meeting'], ['When', 'Thu 14 January, 15:00'], ['Format', 'Online']];
+---
+<figure>
+  <p class="head">A call on Wednesday 13 January</p>
+  <dl class="call">
+    {call.map((t) => <div><dt>{t.who}</dt><dd>{t.mask ? <span class="mask">{t.mask}</span> : t.request ? <mark>{t.text}</mark> : t.text}</dd></div>)}
+  </dl>
+  <p class="head">becomes a request the CRM can book</p>
+  <dl class="record">
+    {record.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+  </dl>
+  <figcaption>A made-up call, translated from Turkish and run through the project's masking and rule-based reader. The real recordings are private.</figcaption>
+</figure>
+<style>
+  .head { font-size: 0.9375rem; color: var(--ink-soft); }
+  dl { margin-block: 0.5rem 1.25rem; font-size: 1rem; line-height: 1.45; }
+  dl > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); }
+  .call > div { padding-block: 0.2rem; }
+  .call dt { color: var(--ink-soft); }
+  .mask { display: inline-block; padding-inline: 0.6em; background: var(--ink); color: var(--paper); font-size: 0.8125rem; font-weight: 500; line-height: 1.65; }
+  mark { background: none; color: inherit; font-weight: 600; }
+  .record { border: 2px solid var(--ink); border-radius: 4px; padding: 0.4rem 1rem; }
+  .record > div { grid-template-columns: 4rem minmax(0, 1fr); padding-block: 0.45rem; }
+  .record > div + div { border-top: 1px solid var(--line); }
+  .record dt { color: var(--ink-soft); }
+  .record dd { font-weight: 600; }
+</style>

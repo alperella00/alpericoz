@@ -1,0 +1,29 @@
+---
+// One digit per fund, in alphabetical order of fund code: 0 left out, 1 fits the client, 3 suggested.
+// From the recorded run for sample client P04, the same counts as in the project's README.
+import data from './funds-example.json';
+
+const columns = 39;
+const step = 10;
+const rows = Math.ceil(data.funds.length / columns);
+const at = (i: number) => [(i % columns) * step + step / 2, Math.floor(i / columns) * step + step / 2];
+// A zero-length line with round caps is a dot, so 1,077 of them fit in two short paths.
+const dots = (state: string) => [...data.funds].map((s, i) => (s === state ? `M${at(i).join(' ')}h0` : '')).join('');
+const picked = [...data.funds].flatMap((s, i) => (s === '3' ? [at(i)] : []));
+const fits = [...data.funds].filter((s) => s !== '0').length;
+---
+<figure>
+  <svg viewBox={`0 0 ${columns * step} ${rows * step}`} role="img" aria-label={`${data.funds.length.toLocaleString('en')} dots, one per fund. ${fits} are dark because they fit the client, and ${picked.length} of those are green because the system suggests them.`}>
+    <path class="out" d={dots('0')} />
+    <path class="fit" d={dots('1')} />
+    {picked.map(([x, y]) => <circle cx={x} cy={y} r="6.5" />)}
+  </svg>
+  <figcaption>Every dot is a fund, {data.funds.length.toLocaleString('en')} in all. <span class="key dot">Dark</span>: the {fits} that fit a sample client with a balanced risk profile. <span class="key pick">Green</span>: the three it suggests to the adviser.</figcaption>
+</figure>
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  path { fill: none; stroke-linecap: round; stroke-width: 5.5; }
+  .out { stroke: #d3d9ce; }
+  .fit { stroke: var(--ink); }
+  circle { fill: var(--moss); }
+</style>

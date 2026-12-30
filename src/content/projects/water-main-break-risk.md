@@ -51,6 +51,10 @@ We fixed the bar before looking: a change had to beat the current model by more 
 
 The model overestimates the total number of breaks by 16%, and it is weakest on ductile iron pipes, where pressure and corrosion matter and the data has neither. It ranks pipes well, but most of the pipes it flags will not break in a given year.
 
+## Data
+
+Contains information licensed under the [Open Government Licence – The Corporation of the City of Kitchener](https://www.kitchener.ca/en/council-and-city-administration/open-data-licence.aspx).
+
 ## My part
 
 I built the break risk model, its validation and the experiments above. My teammates worked on pump scheduling, leak detection and satellite imagery.

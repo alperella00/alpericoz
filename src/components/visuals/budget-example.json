@@ -1,0 +1,32 @@
+{
+ "warnedOn": 8,
+ "overOn": 24,
+ "spent": 0.327,
+ "actual": 1.173,
+ "endings": [
+  {
+   "month": "Jul",
+   "total": 1.4
+  },
+  {
+   "month": "Aug",
+   "total": 1.16
+  },
+  {
+   "month": "Sep",
+   "total": 0.96
+  },
+  {
+   "month": "Oct",
+   "total": 1.15
+  },
+  {
+   "month": "Nov",
+   "total": 1.26
+  },
+  {
+   "month": "Dec",
+   "total": 1.29
+  }
+ ]
+}

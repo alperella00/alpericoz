@@ -1,0 +1,46 @@
+---
+// One real account-month from the Berka test accounts (account 2163, January 1997), as shares of the budget.
+// Each bar is what had gone out by the day of the warning plus what that earlier month cost after the same day.
+// That is how the forecast works.
+import data from './budget-example.json';
+
+const highest = Math.max(...data.endings.map((e) => e.total));
+const width = (share: number) => `${((100 * share) / highest).toFixed(1)}%`;
+const over = data.endings.filter((e) => e.total > 1).length;
+const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
+---
+<figure>
+  <div class="chart" role="img" aria-label={`By day ${data.warnedOn} the account had spent ${Math.round(data.spent * 100)}% of its budget. If the rest of the month went like one of the last six months, ${words[over]} of the six would end over budget. The month really ended at ${Math.round(data.actual * 100)}% of the budget.`}>
+    <p class="head">If the rest of the month goes like it did in</p>
+    <div class="rows">
+      <div class="line" style={`--at:${width(1)}`}><span>Budget</span></div>
+      {data.endings.map((e) => (
+        <div class="row">
+          <span class="name">{e.month}</span>
+          <span class="bar"><i class="spent" style={`width:${width(data.spent)}`} /><i class:list={['rest', { over: e.total > 1 }]} style={`width:${width(e.total - data.spent)}`} /></span>
+        </div>
+      ))}
+      <div class="row actual">
+        <span class="name">Actual</span>
+        <span class="bar"><i class="spent" style={`width:${width(data.spent)}`} /><i class="real" style={`width:${width(data.actual - data.spent)}`} /></span>
+      </div>
+    </div>
+  </div>
+  <figcaption><span class="key ink">Spent by day {data.warnedOn}</span>, when the warning went out because {words[over]} of the last six months pointed <span class="key over">over budget</span>. It happened on day {data.overOn}. A real account from the test data, picked from the warnings that were right.</figcaption>
+</figure>
+<style>
+  .head { font-size: 0.9375rem; color: var(--ink-soft); }
+  .rows { --names: 3.75rem; position: relative; margin-top: 0.35rem; padding-top: 1.6rem; }
+  .row { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); align-items: center; padding-block: 0.25rem; font-size: 0.9375rem; line-height: 1.3; }
+  .actual { margin-top: 0.5rem; font-weight: 600; }
+  .bar { display: flex; gap: 2px; height: 1.125rem; }
+  .bar i { display: block; height: 100%; }
+  .bar i:last-child { border-radius: 0 3px 3px 0; }
+  .spent { background: var(--ink); }
+  .rest { background: #9ba596; }
+  .rest.over { background: var(--risk); }
+  .real { border: 2px solid var(--ink); }
+  .line { position: absolute; inset: 0 0 0 var(--names); pointer-events: none; }
+  .line::after { content: ''; position: absolute; top: 1.5rem; bottom: 0; left: var(--at); border-left: 2px dashed var(--ink); outline: 1px solid var(--paper); }
+  .line span { position: absolute; left: var(--at); transform: translateX(-50%); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+</style>

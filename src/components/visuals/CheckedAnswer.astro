@@ -1,0 +1,24 @@
+---
+// The answer is written for this example. The marks are what core/grounding.py returned for it, given the data the bot's
+// own tools fetched for THYAO on 30 December 2026: price 343.0, change 2.08%, 10.5% above the 50-day average, 200-day average 306.8.
+const answer = [
+  'THYAO is at ', { n: '343 TL' }, ', up ', { n: '2.1%' }, ' today. That is ', { n: '10.5%' },
+  ' above its 50-day average. Its 200-day average is ', { n: '295 TL', wrong: true }, '.',
+];
+---
+<figure>
+  <p class="bubble asked">How is THYAO doing?</p>
+  <p class="bubble">{answer.map((part) => typeof part === 'string' ? part : <span class:list={['n', { wrong: part.wrong }]}>{part.n}<svg viewBox="0 0 12 12" role="img" aria-label={part.wrong ? '(not in the data)' : '(found in the data)'}><path d={part.wrong ? 'M2.5 2.5l7 7M9.5 2.5l-7 7' : 'M1.5 6.5l3 3 6-7'} /></svg></span>)}</p>
+  <p class="verdict"><b>295 TL</b> is not in the data the bot fetched, so the answer goes back to the model.</p>
+  <figcaption>An answer written for this example, translated from Turkish, with one wrong number in it. The marks come from running the bot's number check on real data from 30 December 2026.</figcaption>
+</figure>
+<style>
+  .bubble { width: fit-content; max-width: 92%; margin-top: 0.75rem; padding: 0.7rem 1rem; border-radius: 14px 14px 14px 3px; background: #e7ebe4; font-size: 1.0625rem; line-height: 1.6; }
+  .asked { margin: 0 0 0 auto; border-radius: 14px 14px 3px 14px; background: var(--ink); color: var(--paper); }
+  .n { font-weight: 600; white-space: nowrap; }
+  .n svg { display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.25em; vertical-align: -0.03em; }
+  .n path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wrong { text-decoration: underline 2px var(--risk); text-underline-offset: 0.2em; }
+  .wrong path { stroke: var(--risk); }
+  .verdict { margin-top: 0.75rem; padding-left: 0.85rem; border-left: 3px solid var(--risk); font-size: 1rem; line-height: 1.45; }
+</style>

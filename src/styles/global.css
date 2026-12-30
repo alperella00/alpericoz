@@ -5,6 +5,7 @@
   --line: #dce1d8;
   --moss: #2f6a1f;
   --moss-tint: #e6f0e0;
+  --risk: #c2410c; /* only inside figures; never next to moss, which looks the same to some colour-blind readers */
   --font: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --page: 68rem;
   --gutter: clamp(1.25rem, 5vw, 3rem);

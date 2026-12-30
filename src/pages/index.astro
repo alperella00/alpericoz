@@ -3,7 +3,23 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { skillGroups } from '../skills';
+import BudgetForecast from '../components/visuals/BudgetForecast.astro';
+import CallToRecord from '../components/visuals/CallToRecord.astro';
+import CheckedAnswer from '../components/visuals/CheckedAnswer.astro';
+import FundDots from '../components/visuals/FundDots.astro';
+import MeetingVoices from '../components/visuals/MeetingVoices.astro';
+import PipeMap from '../components/visuals/PipeMap.astro';
 import { url } from '../url';
+
+// What goes in and what comes out, in one picture. Projects without one show their number instead.
+const visuals: Record<string, typeof PipeMap | undefined> = {
+  'rm-decision-support': FundDots,
+  'water-main-break-risk': PipeMap,
+  pulsar: MeetingVoices,
+  'call-recording-pipeline': CallToRecord,
+  'financial-guardian': BudgetForecast,
+  'investment-research-assistant': CheckedAnswer,
+};
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter((p) => p.data.kind === 'featured');
@@ -47,16 +63,21 @@ const usedIn = (skill: string) => all.filter((p) => p.data.skills.includes(skill
 
   <section class="wrap" id="projects">
     <h2 class="title">Projects</h2>
-    <p class="lead">Each one starts with a measured number. The project pages also say what didn't work.</p>
-    {featured.map(({ id, data }) => (
+    <p class="lead">The pictures show what each one does, and the numbers are measured. The project pages also say what didn't work.</p>
+    {featured.map(({ id, data }) => {
+      const Visual = visuals[id];
+      return (
       <article>
-        <div class="figure">
-          <p class="metric">{data.metric?.value}</p>
-          <p class="label">{data.metric?.label}</p>
-        </div>
+        {Visual ? <div class="visual"><Visual /></div> : (
+          <div class="figure">
+            <p class="metric">{data.metric?.value}</p>
+            <p class="label">{data.metric?.label}</p>
+          </div>
+        )}
         <div class="about">
           <h3><a href={url(`projects/${id}/`)}>{data.title}</a></h3>
           <p>{data.summary}</p>
+          {Visual && <div class="result"><p class="metric">{data.metric?.value}</p><p class="label">{data.metric?.label}</p></div>}
           <p class="meta">{data.context}, {data.date}</p>
           <p class="meta">Skills: {data.skills.join(', ')}</p>
           <ul class="links">
@@ -65,7 +86,8 @@ const usedIn = (skill: string) => all.filter((p) => p.data.skills.includes(skill
           </ul>
         </div>
       </article>
-    ))}
+      );
+    })}
 
     <h3 class="also" id="also-built">Also built</h3>
     <div class="small">
@@ -146,6 +168,18 @@ const usedIn = (skill: string) => all.filter((p) => p.data.skills.includes(skill
   article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem clamp(2rem, 5vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
   .metric { font-size: clamp(4.25rem, 9vw, 7rem); }
   .label { margin-top: 1rem; max-width: 24rem; font-size: 1rem; line-height: 1.45; color: var(--ink-soft); text-wrap: balance; }
+  .visual { max-width: 27rem; }
+  .visual :global(figcaption) { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-soft); }
+  .visual :global(.key) { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .visual :global(.key)::before { content: ''; display: inline-block; margin-right: 0.35em; vertical-align: 0.22em; }
+  .visual :global(.key.over)::before { width: 1.1em; height: 3px; background: var(--risk); }
+  .visual :global(.key.ring)::before { width: 11px; height: 11px; vertical-align: -1px; border: 2px solid var(--ink); border-radius: 50%; }
+  .visual :global(.key.dot)::before, .visual :global(.key.pick)::before { width: 9px; height: 9px; vertical-align: 0; border-radius: 50%; background: var(--ink); }
+  .visual :global(.key.pick)::before { background: var(--moss); }
+  .visual :global(.key.ink)::before { width: 1.1em; height: 3px; background: var(--ink); }
+  .result { margin-block: 1.5rem; }
+  .result .metric { margin: 0; font-size: 3.25rem; }
+  .result .label { margin-top: 0.6rem; }
   .about h3 { font-size: 1.625rem; }
   .about h3 a { text-decoration: none; }
   .about p { margin-top: 0.75rem; }
@@ -178,6 +212,11 @@ const usedIn = (skill: string) => all.filter((p) => p.data.skills.includes(skill
     .hero, article, .small, .group, .group dl > div { grid-template-columns: minmax(0, 1fr); }
     .group li { padding-block: 0.3rem; }
     .item.shot { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    /* title first, then the picture */
+    article:has(.visual) { gap: 0; }
+    article:has(.visual) .about { display: contents; }
+    article:has(.visual) h3 { order: -1; margin-bottom: 1.25rem; }
+    .visual { margin-bottom: 0.75rem; }
     .log > * { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
