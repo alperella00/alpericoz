@@ -1,0 +1,27 @@
+---
+interface Props { steps: { by: 'code' | 'model' | 'person'; step: string; detail: string }[] }
+const { steps } = Astro.props;
+const names = { code: 'Code', model: 'Model', person: 'Person' };
+---
+<ol class="flow" role="list">
+  {steps.map((s) => (
+    <li class={s.by}>
+      <span class="by">{names[s.by]}</span>
+      <strong>{s.step}</strong>
+      <span class="detail">{s.detail}</span>
+    </li>
+  ))}
+</ol>
+<style>
+  .flow { padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { display: grid; grid-template-columns: 5.5rem minmax(0, 15rem) minmax(0, 1fr); gap: 0 1.25rem; align-items: baseline; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
+  .by { justify-self: start; padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 99px; font-size: 0.875rem; }
+  .model .by { border-color: var(--moss-tint); background: var(--moss-tint); color: var(--moss); }
+  .person .by { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  strong { font-weight: 600; }
+  .detail { color: var(--ink-soft); }
+  @media (max-width: 40rem) {
+    li { grid-template-columns: 5rem minmax(0, 1fr); }
+    .detail { grid-column: 2; }
+  }
+</style>

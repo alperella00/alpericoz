@@ -1,0 +1,60 @@
+---
+import '@fontsource-variable/instrument-sans/wdth.css';
+import '../styles/global.css';
+import { url } from '../url';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <meta name="theme-color" content="#fbfcfa" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url('og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="name" href={url('')}>Alper İçöz</a>
+      <nav aria-label="Main">
+        <a href={url('#projects')}>Projects</a>
+        <a href={url('#skills')}>Skills</a>
+        <a href={url('#experience')}>Experience</a>
+        <a href={url('#contact')}>Contact</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="wrap" id="contact">
+      <h2>Contact</h2>
+      <p>The easiest way to reach me is email.</p>
+      <ul class="links">
+        <li><a href="mailto:alper.icoz@hotmail.com">alper.icoz@hotmail.com</a></li>
+        <li><a href="https://github.com/alperella00">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/alper-i%C3%A7%C3%B6z-542937234">LinkedIn</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>
+<style>
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; padding-block: 1.25rem; }
+  header a { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
+  .name { font-weight: 600; }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { color: var(--ink-soft); }
+  @media (max-width: 30rem) { nav { gap: 1rem; } header { column-gap: 0.75rem; } }
+  footer { margin-top: clamp(4rem, 10vw, 7rem); padding-bottom: 4rem; }
+  footer h2 { padding-top: 2.5rem; border-top: 1px solid var(--line); font-size: 1.5rem; }
+  footer p { margin-block: 0.5rem 0.75rem; color: var(--ink-soft); }
+</style>

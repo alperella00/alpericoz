@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { skillGroups } from '../skills';
+import { url } from '../url';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.kind === 'featured');
+const small = all.filter((p) => p.data.kind === 'small');
+
+const experience = [
+  { when: 'Dec 2026 – present', what: 'AI Solutions & Digitalization, Smart Start (long-term intern)', where: 'Bosch Turkey, Bursa', text: 'I work with the maintenance and material planning teams to find manual, repetitive work that suits AI and automation, and design agent-based tools with the engineers and planners who will use them.' },
+  { when: 'Feb 2025 – Mar 2026', what: 'Backend Developer (part-time)', where: 'SlothWise, startup', text: 'Built the core backend from scratch with Django, PostgreSQL, Redis, Celery, Docker and AWS, and later moved the data layer to Supabase. Deployed MedGemma, a model that reads text and images, on a Google Cloud GPU and routed image questions to it.' },
+  { when: 'Jul 2024 – Sep 2024', what: 'Quality Management Intern', where: 'Bosch Turkey' },
+  { when: '2020 – 2023', what: 'Stellar Development Foundation competitions', where: 'Online', text: 'Prize contests in Rust: smart contracts and an algorithmic game about navigation, targeting and fuel.' },
+];
+const education = [
+  { when: '2026 – present', what: 'M.Sc. Industrial Engineering', where: 'Istanbul Technical University' },
+  { when: '2020 – 2025', what: 'B.Sc. Chemical Engineering', where: 'Istanbul Technical University' },
+];
+const usedIn = (skill: string) => all.filter((p) => p.data.skills.includes(skill));
+---
+<Base
+  title="Alper İçöz, AI engineer"
+  description="Alper İçöz builds AI systems where the model handles language and code owns the numbers. Projects, experience and contact."
+>
+  <section class="hero wrap">
+    <div>
+      <h1>I build AI systems where the model handles language and code owns the numbers.</h1>
+      <p>I'm Alper, an industrial engineering master's student at Istanbul Technical University, currently working on AI solutions at Bosch. I came to this from chemical engineering, by way of backend work at a startup.</p>
+      <ul class="links">
+        <li><a href="https://github.com/alperella00">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/alper-i%C3%A7%C3%B6z-542937234">LinkedIn</a></li>
+        <li><a href="mailto:alper.icoz@hotmail.com">Email</a></li>
+      </ul>
+    </div>
+    <figure class="example">
+      <blockquote>Foreign currency makes up <b>2.3%</b> of this fund, below the client's limit of <b>5%</b> per fund.</blockquote>
+      <dl>
+        <div><dt>2.3%</dt><dd>from the fund's published data</dd></div>
+        <div><dt>5%</dt><dd>from the client's profile</dd></div>
+      </dl>
+      <figcaption>The model wrote this sentence. Code checked both numbers against their source. From a sample briefing in <a href={url('projects/rm-decision-support/')}>RM Decision Support</a>, translated from Turkish.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="projects">
+    <h2 class="title">Projects</h2>
+    <p class="lead">Each one starts with a measured number. The project pages also say what didn't work.</p>
+    {featured.map(({ id, data }) => (
+      <article>
+        <div class="figure">
+          <p class="metric">{data.metric?.value}</p>
+          <p class="label">{data.metric?.label}</p>
+        </div>
+        <div class="about">
+          <h3><a href={url(`projects/${id}/`)}>{data.title}</a></h3>
+          <p>{data.summary}</p>
+          <p class="meta">{data.context}, {data.date}</p>
+          <p class="meta">Skills: {data.skills.join(', ')}</p>
+          <ul class="links">
+            <li><a href={url(`projects/${id}/`)} aria-label={`Read about ${data.title}`}>Read more</a></li>
+            {data.repo && <li><a href={data.repo} aria-label={`${data.title} on GitHub`}>GitHub</a></li>}
+          </ul>
+        </div>
+      </article>
+    ))}
+
+    <h3 class="also" id="also-built">Also built</h3>
+    <div class="small">
+      {small.map(({ data }) => (
+        <div class:list={['item', { shot: data.shot }]}>
+          <div>
+            <h4>{data.title}</h4>
+            <p>{data.summary}</p>
+            <p class="meta">Skills: {data.skills.join(', ')}</p>
+            {data.repo && <ul class="links"><li><a href={data.repo} aria-label={`${data.title} on GitHub`}>GitHub</a></li></ul>}
+          </div>
+          {data.shot && <Image src={data.shot.src} alt={data.shot.alt} width={440} />}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap" id="skills">
+    <h2 class="title">Skills</h2>
+    <p class="lead">Next to each one is where I used it.</p>
+    {skillGroups.map((group) => (
+      <div class="group">
+        <h3>{group.name}</h3>
+        <dl>
+          {group.skills.map((skill) => (
+            <div>
+              <dt>{skill.name}{skill.tools && <span>{skill.tools}</span>}</dt>
+              <dd>
+                <ul role="list">
+                  {usedIn(skill.name).map(({ id, data }) => (
+                    <li>{data.kind === 'featured' ? <a href={url(`projects/${id}/`)}>{data.title}</a> : <a href={url('#also-built')}>{data.title}</a>}</li>
+                  ))}
+                  {skill.work?.map((place) => <li>{place}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap" id="experience">
+    <h2 class="title">Experience</h2>
+    <ol class="log" role="list">
+      {experience.map((e) => (
+        <li><span class="when">{e.when}</span><div><h3>{e.what}</h3><p class="where">{e.where}</p>{e.text && <p>{e.text}</p>}</div></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap" id="education">
+    <h2 class="title">Education</h2>
+    <ol class="log" role="list">
+      {education.map((e) => (
+        <li><span class="when">{e.when}</span><div><h3>{e.what}</h3><p class="where">{e.where}</p></div></li>
+      ))}
+    </ol>
+  </section>
+
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 2.5rem clamp(2rem, 5vw, 4.5rem); align-items: center; padding-block: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem); }
+  .hero h1 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); line-height: 1.08; letter-spacing: -0.03em; }
+  .hero div > p { margin-block: 1.5rem 1rem; max-width: 34rem; font-size: 1.1875rem; color: var(--ink-soft); }
+  .example { padding: clamp(1.5rem, 3vw, 2.25rem); background: var(--moss-tint); border-radius: 4px; }
+  .example blockquote { margin: 0; font-size: 1.625rem; line-height: 1.35; letter-spacing: -0.015em; text-wrap: pretty; }
+  .example b { font-weight: 600; color: var(--moss); }
+  .example dl { margin-top: 1.75rem; }
+  .example dl div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); padding-block: 0.6rem; border-top: 1px solid #c3d5ba; }
+  .example dt { font-weight: 600; color: var(--moss); }
+  .example figcaption { padding-top: 1rem; border-top: 1px solid #c3d5ba; font-size: 0.9375rem; line-height: 1.5; color: #465041; }
+
+  section[id] { padding-top: clamp(3rem, 7vw, 5rem); }
+  .title { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+  .lead { margin-top: 0.75rem; color: var(--ink-soft); }
+
+  article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem clamp(2rem, 5vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+  .metric { font-size: clamp(4.25rem, 9vw, 7rem); }
+  .label { margin-top: 1rem; max-width: 24rem; font-size: 1rem; line-height: 1.45; color: var(--ink-soft); text-wrap: balance; }
+  .about h3 { font-size: 1.625rem; }
+  .about h3 a { text-decoration: none; }
+  .about p { margin-top: 0.75rem; }
+  .meta { font-size: 0.9375rem; color: var(--ink-soft); }
+  .about .links { margin-top: 0.5rem; }
+
+  .also { margin-top: clamp(2.5rem, 5vw, 3.5rem); font-size: 1.25rem; }
+  .small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem clamp(2rem, 5vw, 4rem); margin-top: 1.5rem; }
+  h4 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+  .item p { margin-top: 0.5rem; }
+  .item.shot { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+  .item.shot img { width: 15rem; border: 1px solid var(--line); border-radius: 6px; }
+
+  .group { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem 2rem; margin-top: 2.25rem; }
+  .group h3 { padding-top: 0.9rem; font-size: 1.125rem; line-height: 1.45; letter-spacing: -0.01em; }
+  .group dl > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 2rem; padding-block: 0.9rem; border-top: 1px solid var(--line); }
+  .group dt { font-weight: 500; line-height: 1.45; }
+  .group dt span { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--ink-soft); }
+  .group ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding: 0; list-style: none; }
+  .group li a { display: inline-block; }
+
+  .log { margin-top: 1.5rem; padding: 0; list-style: none; }
+  .log > * { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.25rem 2rem; padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  .when { color: var(--ink-soft); }
+  .log h3 { font-size: 1.125rem; line-height: 1.45; letter-spacing: -0.01em; }
+  .where { color: var(--ink-soft); }
+  .log p + p { margin-top: 0.5rem; max-width: 40rem; }
+
+  @media (max-width: 48rem) {
+    .hero, article, .small, .group, .group dl > div { grid-template-columns: minmax(0, 1fr); }
+    .group li { padding-block: 0.3rem; }
+    .item.shot { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .log > * { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
