@@ -36,4 +36,21 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { projects };
+// Turkish text for the same projects, by file name. Only text: src/projects.ts takes everything else from the English file.
+const projectsTr = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/projects-tr' }),
+  schema: z.strictObject({
+    title: z.string().optional(),
+    summary: z.string(),
+    date: z.string().optional(),
+    context: z.string().optional(),
+    metric: z.string().optional(),
+    problem: z.string().optional(),
+    repoNote: z.string().optional(),
+    flow: z.array(z.strictObject({ step: z.string(), detail: z.string() })).optional(),
+    chart: z.strictObject({ title: z.string(), note: z.string().optional(), bars: z.array(z.string()) }).optional(),
+    shot: z.strictObject({ alt: z.string(), caption: z.string() }).optional(),
+  }),
+});
+
+export const collections = { projects, projectsTr };

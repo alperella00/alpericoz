@@ -1,26 +1,49 @@
 ---
+import type { Lang } from '../../i18n';
 // A made-up call. The masks, the date and the format are what the project's code returned for the Turkish original
 // (app/masking.py, the rule-based reader and app/timeparse.py), with the call dated Wednesday 13 January 2027.
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = {
+  en: {
+    head: 'A call on Wednesday 13 January',
+    agent: 'Agent', caller: 'Caller', name: 'NAME', phone: 'PHONE',
+    ask: ['May I have your full name?', 'How can I help?', 'Of course. May I have a phone number?'],
+    request: 'Can we meet online tomorrow at 15:00?',
+    result: 'becomes a request the CRM can book',
+    record: [['Type', 'Meeting'], ['When', 'Thu 14 January, 15:00'], ['Format', 'Online']],
+    caption: "A made-up call, translated from Turkish and run through the project's masking and rule-based reader. The real recordings are private.",
+  },
+  tr: {
+    head: '13 Ocak Çarşamba günü gelen bir çağrı',
+    agent: 'Temsilci', caller: 'Arayan', name: 'İSİM', phone: 'TELEFON',
+    ask: ['Adınızı ve soyadınızı alabilir miyim?', 'Size nasıl yardımcı olabilirim?', 'Elbette. Size ulaşabileceğimiz bir numara var mı?'],
+    request: "Yarın saat 15:00'te online bir görüşme yapabilir miyiz?",
+    result: "CRM'in randevuya çevirebileceği bir kayda dönüşüyor",
+    record: [['Tür', 'Görüşme'], ['Zaman', '14 Ocak Perşembe, 15:00'], ['Format', 'Online']],
+    caption: 'Uydurma bir çağrı. Projenin maskeleme ve kural tabanlı okuma kodundan geçirildi. Gerçek kayıtlar gizli.',
+  },
+}[lang];
 const call = [
-  { who: 'Agent', text: 'May I have your full name?' },
-  { who: 'Caller', mask: 'NAME' },
-  { who: 'Agent', text: 'How can I help?' },
-  { who: 'Caller', text: 'Can we meet online tomorrow at 15:00?', request: true },
-  { who: 'Agent', text: 'Of course. May I have a phone number?' },
-  { who: 'Caller', mask: 'PHONE' },
+  { who: t.agent, text: t.ask[0] },
+  { who: t.caller, mask: t.name },
+  { who: t.agent, text: t.ask[1] },
+  { who: t.caller, text: t.request, request: true },
+  { who: t.agent, text: t.ask[2] },
+  { who: t.caller, mask: t.phone },
 ];
-const record = [['Type', 'Meeting'], ['When', 'Thu 14 January, 15:00'], ['Format', 'Online']];
 ---
 <figure>
-  <p class="head">A call on Wednesday 13 January</p>
+  <p class="head">{t.head}</p>
   <dl class="call">
     {call.map((t) => <div><dt>{t.who}</dt><dd>{t.mask ? <span class="mask">{t.mask}</span> : t.request ? <mark>{t.text}</mark> : t.text}</dd></div>)}
   </dl>
-  <p class="head">becomes a request the CRM can book</p>
+  <p class="head">{t.result}</p>
   <dl class="record">
-    {record.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+    {t.record.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
   </dl>
-  <figcaption>A made-up call, translated from Turkish and run through the project's masking and rule-based reader. The real recordings are private.</figcaption>
+  <figcaption>{t.caption}</figcaption>
 </figure>
 <style>
   .head { font-size: 0.9375rem; color: var(--ink-soft); }
@@ -28,6 +51,7 @@ const record = [['Type', 'Meeting'], ['When', 'Thu 14 January, 15:00'], ['Format
   dl > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); }
   .call > div { padding-block: 0.2rem; }
   .call dt { color: var(--ink-soft); }
+  .call dd { text-wrap: pretty; }
   .mask { display: inline-block; padding-inline: 0.6em; background: var(--ink); color: var(--paper); font-size: 0.8125rem; font-weight: 500; line-height: 1.65; }
   mark { background: none; color: inherit; font-weight: 600; }
   .record { border: 2px solid var(--ink); border-radius: 4px; padding: 0.4rem 1rem; }

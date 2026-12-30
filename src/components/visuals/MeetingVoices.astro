@@ -1,20 +1,40 @@
 ---
 // 30 seconds of a real meeting (AMI corpus, EN2002a from 27:34). The pieces are the turns Pulsar cut and named itself.
+import type { Lang } from '../../i18n';
 import data from './meeting-example.json';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 
 const bars = data.wave.length;
 const line = (i: number, v: number) => `M${i + 0.5} ${(20 - 18 * v).toFixed(1)}V${(20 + 18 * v).toFixed(1)}`;
 const wave = (from = 0, to = 1) => data.wave.map((v, i) => ((i + 0.5) / bars >= from && (i + 0.5) / bars <= to ? line(i, v) : '')).join('');
 const people = Array.from({ length: data.speakers }, (_, who) => data.pieces.filter((p) => p[2] === who));
+const t = {
+  en: {
+    label: `One sound wave of ${data.seconds} seconds, split below into ${data.speakers} rows, one for each person who spoke.`,
+    goesIn: 'One recording goes in',
+    comesOut: 'Who spoke when comes out',
+    person: (n: number) => `Person ${n}`,
+    caption: `${data.seconds} seconds of a real meeting from the AMI corpus, picked because every turn here was matched to its main speaker. Over four whole meetings, 8.4% of turns got a wrong name and 27% got none.`,
+  },
+  tr: {
+    label: `${data.seconds} saniyelik tek bir ses dalgası, altında konuşan ${data.speakers} kişinin her biri için ayrı bir satır.`,
+    goesIn: 'Tek bir ses kaydı giriyor',
+    comesOut: 'Kimin ne zaman konuştuğu çıkıyor',
+    person: (n: number) => `${n}. kişi`,
+    caption: `AMI veri setindeki gerçek bir toplantıdan ${data.seconds} saniye. Her konuşma asıl konuşanla doğru eşleştiği için burası seçildi. Dört toplantının tamamında konuşmaların %8,4'üne yanlış isim verildi, %27'sine ise isim verilemedi.`,
+  },
+}[lang];
 ---
 <figure>
-  <div role="img" aria-label={`One sound wave of ${data.seconds} seconds, split below into ${data.speakers} rows, one for each person who spoke.`}>
-    <p class="head">One recording goes in</p>
+  <div role="img" aria-label={t.label}>
+    <p class="head">{t.goesIn}</p>
     <svg class="all" viewBox={`0 0 ${bars} 40`} preserveAspectRatio="none"><path d={wave()} /></svg>
-    <p class="head">Who said what comes out</p>
+    <p class="head">{t.comesOut}</p>
     {people.map((pieces, i) => (
       <div class="row">
-        <span>Person {i + 1}</span>
+        <span>{t.person(i + 1)}</span>
         <svg viewBox={`0 0 ${bars} 40`} preserveAspectRatio="none">
           <path class="quiet" d={`M0 20H${bars}`} />
           {pieces.map(([from, to]) => <><rect x={from * bars} width={(to - from) * bars} height="40" /><path d={wave(from, to)} /></>)}
@@ -22,7 +42,7 @@ const people = Array.from({ length: data.speakers }, (_, who) => data.pieces.fil
       </div>
     ))}
   </div>
-  <figcaption>{data.seconds} seconds of a real meeting from the AMI corpus, picked because every turn here was matched to its main speaker. Over four whole meetings, 8.4% of turns got a wrong name and 27% got none.</figcaption>
+  <figcaption>{t.caption}</figcaption>
 </figure>
 <style>
   .head { font-size: 0.9375rem; color: var(--ink-soft); }

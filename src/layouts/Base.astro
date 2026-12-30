@@ -1,44 +1,60 @@
 ---
 import '@fontsource-variable/instrument-sans/wdth.css';
 import '../styles/global.css';
-import { url } from '../url';
+import { otherLanguage, url } from '../url';
+import type { Lang } from '../i18n';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+// `translated: false` is for the 404 page, which exists once and is served for both languages.
+interface Props { title: string; description: string; lang?: Lang; translated?: boolean }
+const { title, description, lang = 'en', translated = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const other = lang === 'en' ? 'tr' : 'en';
+const otherUrl = translated ? otherLanguage(Astro.url.pathname, lang) : url('', other);
+const t = {
+  en: { skip: 'Skip to content', menu: 'Main', projects: 'Projects', skills: 'Skills', experience: 'Experience', contact: 'Contact', other: 'Türkçe', reach: 'The easiest way to reach me is email.', image: 'og.png' },
+  tr: { skip: 'İçeriğe geç', menu: 'Ana menü', projects: 'Projeler', skills: 'Yetkinlikler', experience: 'Deneyim', contact: 'İletişim', other: 'English', reach: 'Bana ulaşmanın en kolay yolu e-posta.', image: 'og-tr.png' },
+}[lang];
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {translated && (
+      <>
+        <link rel="alternate" hreflang={lang} href={canonical} />
+        <link rel="alternate" hreflang={other} href={new URL(otherUrl, Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={lang === 'en' ? canonical : new URL(otherUrl, Astro.site)} />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <meta name="theme-color" content="#fbfcfa" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(url('og.png'), Astro.site)} />
+    <meta property="og:image" content={new URL(url(t.image), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="wrap">
-      <a class="name" href={url('')}>Alper İçöz</a>
-      <nav aria-label="Main">
-        <a href={url('#projects')}>Projects</a>
-        <a href={url('#skills')}>Skills</a>
-        <a href={url('#experience')}>Experience</a>
-        <a href={url('#contact')}>Contact</a>
+      <a class="name" href={url('', lang)}>Alper İçöz</a>
+      <nav aria-label={t.menu}>
+        <a href={url('#projects', lang)}>{t.projects}</a>
+        <a href={url('#skills', lang)}>{t.skills}</a>
+        <a href={url('#experience', lang)}>{t.experience}</a>
+        <a href="#contact">{t.contact}</a>
       </nav>
+      <a class="lang" href={otherUrl} hreflang={other} lang={other}>{t.other}</a>
     </header>
     <main id="main"><slot /></main>
     <footer class="wrap" id="contact">
-      <h2>Contact</h2>
-      <p>The easiest way to reach me is email.</p>
+      <h2>{t.contact}</h2>
+      <p>{t.reach}</p>
       <ul class="links">
         <li><a href="mailto:alper.icoz@hotmail.com">alper.icoz@hotmail.com</a></li>
         <li><a href="https://github.com/alperella00">GitHub</a></li>
@@ -50,10 +66,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <style>
   header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; padding-block: 1.25rem; }
   header a { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
-  .name { font-weight: 600; }
+  .name { margin-right: auto; font-weight: 600; }
   nav { display: flex; gap: 1.5rem; }
+  .lang { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+  header .lang { padding-block: 0; margin-block: 0.6rem; }
   nav a { color: var(--ink-soft); }
-  @media (max-width: 30rem) { nav { gap: 1rem; } header { column-gap: 0.75rem; } }
+  @media (max-width: 40rem) { nav { order: 1; width: 100%; gap: 1rem; } .lang { padding-left: 0; border: 0; } }
   footer { margin-top: clamp(4rem, 10vw, 7rem); padding-bottom: 4rem; }
   footer h2 { padding-top: 2.5rem; border-top: 1px solid var(--line); font-size: 1.5rem; }
   footer p { margin-block: 0.5rem 0.75rem; color: var(--ink-soft); }

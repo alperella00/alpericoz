@@ -1,6 +1,8 @@
 ---
-interface Props { title: string; note?: string; bars: { label: string; value: number; main?: boolean }[] }
-const { title, note, bars } = Astro.props;
+import { percent, type Lang } from '../i18n';
+
+interface Props { lang: Lang; title: string; note?: string; bars: { label: string; value: number; main?: boolean }[] }
+const { lang, title, note, bars } = Astro.props;
 // Same number of decimals in every row, so the values line up.
 const decimals = bars.some((b) => !Number.isInteger(b.value)) ? 1 : 0;
 ---
@@ -10,7 +12,7 @@ const decimals = bars.some((b) => !Number.isInteger(b.value)) ? 1 : 0;
     {bars.map((b) => (
       <div class:list={['row', { main: b.main }]}>
         <dt>{b.label}</dt>
-        <dd><span class="track" aria-hidden="true"><span style={`width:${b.value}%`} /></span><span class="value">{b.value.toFixed(decimals)}%</span></dd>
+        <dd><span class="track" aria-hidden="true"><span style={`width:${b.value}%`} /></span><span class="value">{percent(b.value.toFixed(decimals), lang)}</span></dd>
       </div>
     ))}
   </dl>

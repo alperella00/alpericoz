@@ -1,7 +1,9 @@
 ---
-interface Props { steps: { by: 'code' | 'model' | 'person'; step: string; detail: string }[] }
-const { steps } = Astro.props;
-const names = { code: 'Code', model: 'Model', person: 'Person' };
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang; steps: { by: 'code' | 'model' | 'person'; step: string; detail: string }[] }
+const { steps, lang } = Astro.props;
+const names = { en: { code: 'Code', model: 'Model', person: 'Person' }, tr: { code: 'Kod', model: 'Model', person: 'İnsan' } }[lang];
 ---
 <ol class="flow" role="list">
   {steps.map((s) => (

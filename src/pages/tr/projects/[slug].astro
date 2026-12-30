@@ -1,0 +1,10 @@
+---
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { getProjects } from '../../../projects';
+
+export async function getStaticPaths() {
+  const list = (await getProjects('tr')).filter((p) => p.data.kind === 'featured');
+  return list.map((project, i) => ({ params: { slug: project.id }, props: { project, next: list[(i + 1) % list.length]! } }));
+}
+---
+<ProjectPage lang="tr" {...Astro.props} />

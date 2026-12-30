@@ -1,16 +1,32 @@
 ---
+import type { Lang } from '../../i18n';
 // The answer is written for this example. The marks are what core/grounding.py returned for it, given the data the bot's
 // own tools fetched for THYAO on 30 December 2026: price 343.0, change 2.08%, 10.5% above the 50-day average, 200-day average 306.8.
-const answer = [
-  'THYAO is at ', { n: '343 TL' }, ', up ', { n: '2.1%' }, ' today. That is ', { n: '10.5%' },
-  ' above its 50-day average. Its 200-day average is ', { n: '295 TL', wrong: true }, '.',
-];
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = {
+  en: {
+    question: 'How is THYAO doing?',
+    answer: ['THYAO is at ', { n: '343 TL' }, ', up ', { n: '2.1%' }, ' today. That is ', { n: '10.5%' }, ' above its 50-day average. Its 200-day average is ', { n: '295 TL', wrong: true }, '.'],
+    found: '(found in the data)', missing: '(not in the data)',
+    verdict: ' is not in the data the bot fetched, so the answer goes back to the model.',
+    caption: "An answer written for this example, translated from Turkish, with one wrong number in it. The marks come from running the bot's number check on real data from 30 December 2026.",
+  },
+  tr: {
+    question: 'THYAO nasıl gidiyor?',
+    answer: ['THYAO bugün ', { n: '343 TL' }, ', günlük ', { n: '%2,1' }, ' artıda. Fiyat 50 günlük ortalamasının ', { n: '%10,5' }, ' üzerinde. 200 günlük ortalaması ', { n: '295 TL', wrong: true }, '.'],
+    found: '(veride var)', missing: '(veride yok)',
+    verdict: ' botun çektiği veride yok, bu yüzden cevap modele geri gidiyor.',
+    caption: 'Bu örnek için yazılmış, içine bir yanlış sayı konmuş bir cevap. İşaretler, botun sayı denetimi 30 Aralık 2026 tarihli gerçek veriyle çalıştırılınca çıktı.',
+  },
+}[lang] as { question: string; answer: (string | { n: string; wrong?: boolean })[]; found: string; missing: string; verdict: string; caption: string };
 ---
 <figure>
-  <p class="bubble asked">How is THYAO doing?</p>
-  <p class="bubble">{answer.map((part) => typeof part === 'string' ? part : <span class:list={['n', { wrong: part.wrong }]}>{part.n}<svg viewBox="0 0 12 12" role="img" aria-label={part.wrong ? '(not in the data)' : '(found in the data)'}><path d={part.wrong ? 'M2.5 2.5l7 7M9.5 2.5l-7 7' : 'M1.5 6.5l3 3 6-7'} /></svg></span>)}</p>
-  <p class="verdict"><b>295 TL</b> is not in the data the bot fetched, so the answer goes back to the model.</p>
-  <figcaption>An answer written for this example, translated from Turkish, with one wrong number in it. The marks come from running the bot's number check on real data from 30 December 2026.</figcaption>
+  <p class="bubble asked">{t.question}</p>
+  <p class="bubble">{t.answer.map((part) => typeof part === 'string' ? part : <span class:list={['n', { wrong: part.wrong }]}>{part.n}<svg viewBox="0 0 12 12" role="img" aria-label={part.wrong ? t.missing : t.found}><path d={part.wrong ? 'M2.5 2.5l7 7M9.5 2.5l-7 7' : 'M1.5 6.5l3 3 6-7'} /></svg></span>)}</p>
+  <p class="verdict"><b>295 TL</b>{t.verdict}</p>
+  <figcaption>{t.caption}</figcaption>
 </figure>
 <style>
   .bubble { width: fit-content; max-width: 92%; margin-top: 0.75rem; padding: 0.7rem 1rem; border-radius: 14px 14px 14px 3px; background: #e7ebe4; font-size: 1.0625rem; line-height: 1.6; }

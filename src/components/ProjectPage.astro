@@ -1,0 +1,91 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Flow from './Flow.astro';
+import Bars from './Bars.astro';
+import { url } from '../url';
+import type { Lang } from '../i18n';
+import type { Project } from '../projects';
+import { skillText } from '../skills';
+
+interface Props { lang: Lang; project: Project; next: Project }
+const { lang, project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project.entry);
+const t = {
+  en: { when: 'When', context: 'Context', code: 'Code', view: 'View on GitHub', skills: 'Skills', stack: 'Built with', problem: 'The problem', flow: 'Who does what', hint: 'Every step belongs to code, a model or a person.', results: 'Results', next: 'Next project' },
+  tr: { when: 'Tarih', context: 'Tür', code: 'Kod', view: "GitHub'da gör", skills: 'Yetkinlikler', stack: 'Kullanılan araçlar', problem: 'Problem', flow: 'Kim ne yapıyor', hint: 'Her adım koda, modele ya da bir insana ait.', results: 'Sonuçlar', next: 'Sıradaki proje' },
+}[lang];
+---
+<Base title={`${data.title} · Alper İçöz`} description={data.summary} lang={lang}>
+  <article class="wrap">
+    <h1>{data.title}</h1>
+    <p class="summary">{data.summary}</p>
+    <dl class="facts">
+      <div><dt>{t.when}</dt><dd>{data.date}</dd></div>
+      <div><dt>{t.context}</dt><dd>{data.context}</dd></div>
+      <div><dt>{t.code}</dt><dd>{data.repo ? <a href={data.repo}>{t.view}</a> : data.repoNote}</dd></div>
+      <div class="wide"><dt>{t.skills}</dt><dd>{data.skills.map((s) => skillText(s, lang)).join(', ')}</dd></div>
+      <div class="wide"><dt>{t.stack}</dt><dd>{data.stack.join(', ')}</dd></div>
+    </dl>
+    {data.metric && (
+      <div class="number">
+        <p class="metric">{data.metric.value}</p>
+        <p>{data.metric.label}</p>
+      </div>
+    )}
+    <div class="prose"><h2>{t.problem}</h2><p>{data.problem}</p></div>
+    {data.flow && (
+      <section>
+        <h2>{t.flow}</h2>
+        <p class="hint">{t.hint}</p>
+        <Flow lang={lang} steps={data.flow} />
+      </section>
+    )}
+    {data.shot && (
+      <figure class="shot">
+        <Image src={data.shot.src} alt={data.shot.alt} widths={[700, 1100, 1836]} sizes="(max-width: 68rem) 92vw, 60rem" />
+        <figcaption>{data.shot.caption}</figcaption>
+      </figure>
+    )}
+    {data.chart && <section><h2>{t.results}</h2><Bars lang={lang} {...data.chart} /></section>}
+    <div class="prose"><Content /></div>
+    <p class="next">{t.next}: <a href={url(`projects/${next.id}/`, lang)}>{next.data.title}</a></p>
+  </article>
+</Base>
+<style>
+  h1 { margin-top: clamp(1.5rem, 5vw, 4rem); font-size: clamp(2.25rem, 5vw, 3.75rem); letter-spacing: -0.03em; }
+  .summary { margin-top: 1.25rem; max-width: 42rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-soft); }
+  .facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: 2.5rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+  .facts div { grid-column: span 2; }
+  .facts .wide { grid-column: span 3; }
+  .facts dt { font-size: 0.9375rem; color: var(--ink-soft); }
+  .facts dd { line-height: 1.45; }
+  .number { display: grid; grid-template-columns: auto minmax(0, 22rem); gap: 1rem 2.5rem; align-items: end; justify-content: start; margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .number .metric { font-size: clamp(5rem, 15vw, 11rem); line-height: 0.85; }
+  .number p:last-child { line-height: 1.45; color: var(--ink-soft); }
+  section, .shot { margin-top: clamp(2.5rem, 6vw, 4rem); max-width: 60rem; }
+  section h2, .prose h2, .prose :global(h2) { font-size: 1.5rem; }
+  section h2 { margin-bottom: 1rem; }
+  .hint { margin: -0.5rem 0 1rem; color: var(--ink-soft); }
+  .shot img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .shot figcaption { margin-top: 0.75rem; max-width: 42rem; font-size: 0.9375rem; color: var(--ink-soft); }
+  .prose { max-width: 42rem; margin-top: clamp(2.5rem, 6vw, 4rem); }
+  .prose h2 + p, .prose :global(h2 + *) { margin-top: 0.75rem; }
+  .prose :global(* + h2) { margin-top: 2.75rem; }
+  .prose :global(p + p), .prose :global(p + ul), .prose :global(ul + p) { margin-top: 1rem; }
+  .prose :global(ul) { padding-left: 1.2rem; }
+  .prose :global(li + li) { margin-top: 0.75rem; }
+  .prose :global(li::marker) { color: var(--moss); }
+  .prose :global(table) { width: 100%; margin-top: 1.25rem; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
+  .prose :global(th), .prose :global(td) { padding: 0.7rem 1.25rem 0.7rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose :global(th) { font-weight: 600; }
+  .next { margin-top: clamp(3rem, 7vw, 5rem); font-size: 1.25rem; }
+  @media (max-width: 48rem) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts div { grid-column: span 1; }
+    .facts .wide { grid-column: 1 / -1; }
+    .number { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

@@ -2,31 +2,53 @@
 // One real account-month from the Berka test accounts (account 2163, January 1997), as shares of the budget.
 // Each bar is what had gone out by the day of the warning plus what that earlier month cost after the same day.
 // That is how the forecast works.
+import { percent, type Lang } from '../../i18n';
 import data from './budget-example.json';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 
 const highest = Math.max(...data.endings.map((e) => e.total));
 const width = (share: number) => `${((100 * share) / highest).toFixed(1)}%`;
 const over = data.endings.filter((e) => e.total > 1).length;
-const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
+const share = (value: number) => percent(Math.round(value * 100), lang);
+const t = {
+  en: {
+    count: ['none', 'one', 'two', 'three', 'four', 'five', 'six'][over],
+    month: (name: string) => name,
+    head: 'If the rest of the month goes like it did in', budget: 'Budget', actual: 'Actual',
+  },
+  tr: {
+    count: ['hiçbiri', 'biri', 'ikisi', 'üçü', 'dördü', 'beşi', 'altısı'][over],
+    month: (name: string) => ({ Jul: 'Tem', Aug: 'Ağu', Sep: 'Eyl', Oct: 'Eki', Nov: 'Kas', Dec: 'Ara' })[name],
+    head: 'Ayın kalanı önceki aylardaki gibi geçerse', budget: 'Bütçe', actual: 'Gerçek',
+  },
+}[lang];
+const label = {
+  en: `By day ${data.warnedOn} the account had spent ${share(data.spent)} of its budget. If the rest of the month went like one of the last six months, ${t.count} of the six would end over budget. The month really ended at ${share(data.actual)} of the budget.`,
+  tr: `Hesap ${data.warnedOn}. güne kadar bütçesinin ${share(data.spent)} kadarını harcamıştı. Ayın kalanı son altı aydaki gibi geçseydi altı aydan ${t.count} bütçeyi aşardı. Ay gerçekte bütçenin ${share(data.actual)} kadarıyla bitti.`,
+}[lang];
 ---
 <figure>
-  <div class="chart" role="img" aria-label={`By day ${data.warnedOn} the account had spent ${Math.round(data.spent * 100)}% of its budget. If the rest of the month went like one of the last six months, ${words[over]} of the six would end over budget. The month really ended at ${Math.round(data.actual * 100)}% of the budget.`}>
-    <p class="head">If the rest of the month goes like it did in</p>
+  <div class="chart" role="img" aria-label={label}>
+    <p class="head">{t.head}</p>
     <div class="rows">
-      <div class="line" style={`--at:${width(1)}`}><span>Budget</span></div>
+      <div class="line" style={`--at:${width(1)}`}><span>{t.budget}</span></div>
       {data.endings.map((e) => (
         <div class="row">
-          <span class="name">{e.month}</span>
+          <span class="name">{t.month(e.month)}</span>
           <span class="bar"><i class="spent" style={`width:${width(data.spent)}`} /><i class:list={['rest', { over: e.total > 1 }]} style={`width:${width(e.total - data.spent)}`} /></span>
         </div>
       ))}
       <div class="row actual">
-        <span class="name">Actual</span>
+        <span class="name">{t.actual}</span>
         <span class="bar"><i class="spent" style={`width:${width(data.spent)}`} /><i class="real" style={`width:${width(data.actual - data.spent)}`} /></span>
       </div>
     </div>
   </div>
-  <figcaption><span class="key ink">Spent by day {data.warnedOn}</span>, when the warning went out because {words[over]} of the last six months pointed <span class="key over">over budget</span>. It happened on day {data.overOn}. A real account from the test data, picked from the warnings that were right.</figcaption>
+  {lang === 'tr'
+    ? <figcaption><span class="key ink">{data.warnedOn}. güne kadar harcanan</span>. Uyarı o gün gitti, çünkü son altı ayın {t.count} <span class="key over">bütçe aşımını</span> gösteriyordu. Bütçe {data.overOn}. günde aşıldı. Test verisinden gerçek bir hesap; doğru çıkan uyarılar arasından seçildi.</figcaption>
+    : <figcaption><span class="key ink">Spent by day {data.warnedOn}</span>, when the warning went out because {t.count} of the last six months pointed <span class="key over">over budget</span>. It happened on day {data.overOn}. A real account from the test data, picked from the warnings that were right.</figcaption>}
 </figure>
 <style>
   .head { font-size: 0.9375rem; color: var(--ink-soft); }

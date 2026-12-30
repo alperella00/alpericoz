@@ -2,10 +2,20 @@
 // Drawn from the 2026 predictions of the model trained on data up to 2025.
 import { Image } from 'astro:assets';
 import map from '../../assets/water-map.png';
+import type { Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const alt = {
+  en: "Map of Kitchener's water pipes. The tenth the model ranked riskiest is orange and clusters in a few older neighbourhoods. Circles mark real breaks in 2026, most of them on orange pipes.",
+  tr: "Kitchener'ın su boruları haritası. Modelin en riskli dediği onda birlik kısım turuncu ve birkaç eski mahallede toplanıyor. Yuvarlaklar 2026'daki gerçek arızaları gösteriyor, çoğu turuncu borularda.",
+}[lang];
 ---
 <figure>
-  <Image src={map} alt="Map of Kitchener's water pipes. The tenth the model ranked riskiest is orange and clusters in a few older neighbourhoods. Circles mark real breaks in 2026, most of them on orange pipes." widths={[420, 840, 1144]} sizes="(max-width: 48rem) 90vw, 27rem" />
-  <figcaption><span class="key over">Orange</span>: the 10% of pipes the model ranked riskiest for 2026. <span class="key ring">Circles</span>: where pipes really broke that year, up to October. 51 of the 68 breaks were on orange pipes.</figcaption>
+  <Image src={map} alt={alt} widths={[420, 840, 1144]} sizes="(max-width: 48rem) 90vw, 27rem" />
+  {lang === 'tr'
+    ? <figcaption><span class="key over">Turuncu</span>: modelin 2026 için en riskli dediği %10'luk boru dilimi. <span class="key ring">Yuvarlak</span>: o yılın ilk on ayında gerçekten arızalanan yerler. 68 arızanın 51'i turuncu borularda çıktı.</figcaption>
+    : <figcaption><span class="key over">Orange</span>: the 10% of pipes the model ranked riskiest for 2026. <span class="key ring">Circles</span>: where pipes really broke that year, up to October. 51 of the 68 breaks were on orange pipes.</figcaption>}
 </figure>
 <style>
   img { width: 100%; height: auto; }
